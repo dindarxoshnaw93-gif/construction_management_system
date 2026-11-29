@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Construction Management System</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#1b2430;--muted:#5b6776;--line:#e1e6ed;--brand:#d97706;--brand-t:#fff;--head:#1e293b;--danger:#c62828;
+--s1b:#e0edff;--s1f:#1d4ed8;--s2b:#fff1d6;--s2f:#9a5b00;--s3b:#fde4e4;--s3f:#b42323;--s4b:#dcf5e3;--s4f:#17703a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--text:#e8edf4;--muted:#9aa8bb;--line:#334155;--brand:#f59e0b;--brand-t:#1b1203;--head:#020617;--danger:#ef6b6b;
+--s1b:#1e3a6e;--s1f:#a9c8ff;--s2b:#4a3510;--s2f:#ffd38a;--s3b:#4f2323;--s3f:#ffb0b0;--s4b:#16402a;--s4f:#9fe6b9}}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#e8edf4;--muted:#9aa8bb;--line:#334155;--brand:#f59e0b;--brand-t:#1b1203;--head:#020617;--danger:#ef6b6b;
+--s1b:#1e3a6e;--s1f:#a9c8ff;--s2b:#4a3510;--s2f:#ffd38a;--s3b:#4f2323;--s3f:#ffb0b0;--s4b:#16402a;--s4f:#9fe6b9}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:var(--head);color:#fff;padding:18px 20px}
+.wrap{max-width:1050px;margin:0 auto}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}header small{color:#cbd5e1;display:block;font-size:13px}
+.conn{font-size:12px;padding:4px 10px;border-radius:99px;background:#ffffff1f;color:#fff}
+.conn i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9ca3af;margin-right:6px}
+.conn.ok i{background:#34d399}.conn.bad i{background:#f87171}
+main{max-width:1050px;margin:0 auto;padding:18px 16px 40px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:22px}.stat span{color:var(--muted);font-size:13px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{font:inherit;color:var(--text)}
+input,select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+#q{flex:1 1 200px}
+button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-t);font-weight:600}
+button.dng{color:var(--danger)}button:disabled{opacity:.5;cursor:default}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}.nm{font-weight:600}
+.act{text-align:right;white-space:nowrap}.act button{padding:5px 10px;font-size:13px;margin-left:4px}
+.b{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.s1{background:var(--s1b);color:var(--s1f)}.s2{background:var(--s2b);color:var(--s2f)}.s3{background:var(--s3b);color:var(--s3f)}.s4{background:var(--s4b);color:var(--s4f)}
+.empty{padding:34px 16px;text-align:center;color:var(--muted)}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+dialog input,dialog select{width:100%}
+.row{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+dl{display:grid;grid-template-columns:110px 1fr;gap:8px;margin:0}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--head);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+@media (max-width:640px){
+ thead{display:none}tr{display:block;padding:10px 14px;border-bottom:1px solid var(--line)}
+ td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}
+ td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:13px}.act{justify-content:flex-end;padding-top:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>🏗️ Construction Management System</h1><small>Add, edit, search and track construction projects</small></div>
+  <span class="conn" id="conn"><i></i><span id="connT">Connecting…</span></span>
+</div></header>
+<main>
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>Total projects</span></div>
+    <div class="stat"><b id="sBudget">$0</b><span>Total budget</span></div>
+    <div class="stat"><b id="sProg">0</b><span>In progress</span></div>
+    <div class="stat"><b id="sDone">0</b><span>Completed</span></div>
+  </div>
+  <div class="note" id="note" hidden></div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search by ID, name, location or status…" aria-label="Search projects">
+    <select id="st" aria-label="Filter by status"><option value="">All statuses</option><option>Planning</option><option>In Progress</option><option>On Hold</option><option>Completed</option></select>
+    <button class="pri" id="add">+ Add project</button>
+    <button id="exp" title="Download the database as a .sql file">⬇ Export SQL</button>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>ID</th><th>Project name</th><th>Budget</th><th>Location</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table><div class="empty" id="empty" hidden>No projects found.</div></div>
+</main>
+
+<dialog id="fm"><form method="dialog" id="f" novalidate>
+  <h2 id="fmT">Add project</h2>
+  <label for="fn">Project name</label><input id="fn" maxlength="150">
+  <label for="fb">Budget ($)</label><input id="fb" type="number" min="0" step="0.01" inputmode="decimal">
+  <label for="fl">Location</label><input id="fl" maxlength="150">
+  <label for="fs">Status</label><select id="fs"><option>Planning</option><option>In Progress</option><option>On Hold</option><option>Completed</option></select>
+  <div class="err" id="fe"></div>
+  <div class="row"><button type="button" id="fc">Cancel</button><button type="submit" class="pri" id="fsave">Save</button></div>
+</form></dialog>
+
+<dialog id="vw"><h2>Project details</h2><dl id="vwB"></dl><div class="row"><button id="vwC">Close</button></div></dialog>
+<dialog id="dl"><h2>Delete project?</h2><p id="dlT"></p><div class="row"><button id="dlC">Cancel</button><button class="pri dng" id="dlOk" style="background:var(--danger);border-color:var(--danger);color:#fff">Delete</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits: 0});
+const pid = n => 'P-' + String(n).padStart(3, '0');
+const SC = {'Planning':'s1','In Progress':'s2','On Hold':'s3','Completed':'s4'};
+let all = [], store = null, mode = '', canWrite = true, editId = null, delId = null, t;
+
+function toast(m){ const e=$('#toast'); e.textContent=m; e.classList.add('on'); clearTimeout(t); t=setTimeout(()=>e.classList.remove('on'),2200); }
+function conn(ok, text){ $('#conn').className='conn '+(ok?'ok':'bad'); $('#connT').textContent=text; }
+
+/* ---------- Data layer 1: MySQL via the Node/Express REST API ---------- */
+const apiStore = {
+  label: 'Connected to MySQL',
+  async init(on){ this.on = on; await this.reload(''); },
+  async reload(q){ const r = await fetch('/api/projects?q=' + encodeURIComponent(q||'')); if(!r.ok) throw new Error('API error'); all = await r.json(); this.on(); },
+  search(q){ return this.reload(q); },
+  async save(p){
+    const r = await fetch(p.project_id ? '/api/projects/' + p.project_id : '/api/projects',
+      {method: p.project_id ? 'PUT' : 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(p)});
+    if(!r.ok) throw new Error((await r.json()).error || 'Save failed');
+    await this.reload($('#q').value.trim());
+  },
+  async del(id){ const r = await fetch('/api/projects/' + id, {method:'DELETE'}); if(!r.ok) throw new Error('Delete failed'); await this.reload($('#q').value.trim()); }
+};
+
+/* ---------- Data layer 2: hosted demo database (same fields as the MySQL table) ---------- */
+const cloudStore = {
+  label: 'Live cloud database',
+  async init(on){
+    const db = await claude.use('db');
+    if(!db) throw new Error('Sign in to claude.ai to load the live database.');
+    const u = await claude.use('user');
+    canWrite = u ? (await u.can('data.write')) !== false : true;
+    this.col = db.collection('projects');
+    await new Promise((ok, no) => {
+      const timer = setTimeout(() => no(new Error('Database timed out.')), 10000);
+      this.col.onSnapshot(s => {
+        clearTimeout(timer);
+        all = s.docs.map(d => d.data()).sort((a,b) => a.project_id - b.project_id);
+        on(); ok();
+      }, e => { clearTimeout(timer); no(new Error(e.message)); });
+    });
+  },
+  async save(p){
+    if(!p.project_id) p.project_id = Math.max(0, ...all.map(x => x.project_id)) + 1;
+    await this.col.doc(String(p.project_id)).set(p);
+  },
+  async del(id){ await this.col.doc(String(id)).delete(); }
+};
+
+/* ---------- Rendering ---------- */
+function render(){
+  const q = $('#q').value.trim().toLowerCase(), st = $('#st').value;
+  const rows = all.filter(p => (!st || p.status === st) &&
+    (!q || [pid(p.project_id), p.project_id, p.project_name, p.location, p.status].some(v => String(v).toLowerCase().includes(q))));
+  $('#sTotal').textContent = all.length;
+  $('#sBudget').textContent = money(all.reduce((s,p) => s + Number(p.budget), 0));
+  $('#sProg').textContent = all.filter(p => p.status === 'In Progress').length;
+  $('#sDone').textContent = all.filter(p => p.status === 'Completed').length;
+  $('#rows').innerHTML = rows.map(p => `<tr>
+    <td data-l="ID">${pid(p.project_id)}</td><td class="nm" data-l="Project">${esc(p.project_name)}</td>
+    <td data-l="Budget">${money(p.budget)}</td><td data-l="Location">${esc(p.location)}</td>
+    <td data-l="Status"><span class="b ${SC[p.status]||'s1'}">${esc(p.status)}</span></td>
+    <td class="act"><button data-a="view" data-id="${p.project_id}">View</button>${canWrite ? `<button data-a="edit" data-id="${p.project_id}">Edit</button><button class="dng" data-a="del" data-id="${p.project_id}">Delete</button>` : ''}</td></tr>`).join('');
+  $('#empty').hidden = rows.length > 0;
+  $('#empty').textContent = all.length ? 'No projects match your search.' : 'No projects yet. Click “Add project” to create the first one.';
+  $('#add').disabled = !canWrite;
+}
+
+/* ---------- Actions ---------- */
+const find = id => all.find(p => String(p.project_id) === String(id));
+$('#rows').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const p = find(b.dataset.id); if(!p) return;
+  if(b.dataset.a === 'view'){
+    $('#vwB').innerHTML = [['Project ID', pid(p.project_id)], ['Name', p.project_name], ['Budget', money(p.budget)], ['Location', p.location], ['Status', p.status]]
+      .map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+    $('#vw').showModal();
+  } else if(b.dataset.a === 'edit') openForm(p);
+  else { delId = p.project_id; $('#dlT').textContent = 'This will permanently remove “' + p.project_name + '” from the database.'; $('#dl').showModal(); }
+});
+function openForm(p){
+  editId = p ? p.project_id : null;
+  $('#fmT').textContent = p ? 'Edit project' : 'Add project';
+  $('#fn').value = p ? p.project_name : ''; $('#fb').value = p ? p.budget : '';
+  $('#fl').value = p ? p.location : ''; $('#fs').value = p ? p.status : 'Planning'; $('#fe').textContent = '';
+  $('#fm').showModal();
+}
+$('#add').onclick = () => openForm(null);
+$('#fc').onclick = () => $('#fm').close();
+$('#vwC').onclick = () => $('#vw').close();
+$('#dlC').onclick = () => $('#dl').close();
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p = {project_name: $('#fn').value.trim(), budget: Number($('#fb').value), location: $('#fl').value.trim(), status: $('#fs').value};
+  if(!p.project_name || !p.location) return $('#fe').textContent = 'Please enter a project name and a location.';
+  if($('#fb').value === '' || !(p.budget >= 0)) return $('#fe').textContent = 'Please enter a valid budget (0 or more).';
+  if(editId) p.project_id = editId;
+  $('#fsave').disabled = true;
+  try { await store.save(p); $('#fm').close(); toast(editId ? 'Project updated and saved' : 'Project added and saved'); }
+  catch(err){ $('#fe').textContent = err.message; }
+  $('#fsave').disabled = false;
+});
+$('#dlOk').onclick = async () => {
+  try { await store.del(delId); $('#dl').close(); toast('Project deleted'); } catch(err){ toast(err.message); }
+};
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => store.search ? store.search($('#q').value.trim()).catch(()=>{}) : render(), 200); });
+$('#st').addEventListener('change', render);
+
+/* ---------- Export the database as a .sql file ---------- */
+function dump(){
+  const q = s => "'" + String(s).replace(/\\/g,'\\\\').replace(/'/g,"''") + "'";
+  let s = '-- Construction Management System - database export\n-- Generated ' + new Date().toISOString() + '\n' +
+    'CREATE DATABASE IF NOT EXISTS construction_db;\nUSE construction_db;\nDROP TABLE IF EXISTS projects;\n' +
+    "CREATE TABLE projects (\n  project_id INT AUTO_INCREMENT PRIMARY KEY,\n  project_name VARCHAR(150) NOT NULL,\n  budget DECIMAL(15,2) NOT NULL,\n  location VARCHAR(150) NOT NULL,\n  status ENUM('Planning','In Progress','On Hold','Completed') NOT NULL DEFAULT 'Planning'\n) ENGINE=InnoDB;\n";
+  if(all.length) s += 'INSERT INTO projects (project_id, project_name, budget, location, status) VALUES\n' +
+    all.map(p => `(${p.project_id}, ${q(p.project_name)}, ${Number(p.budget)}, ${q(p.location)}, ${q(p.status)})`).join(',\n') + ';\n';
+  return s;
+}
+$('#exp').onclick = async () => {
+  try {
+    if(mode === 'cloud'){ const d = await claude.use('downloads'); if(d){ await d.save({filename:'construction_db.sql', data: dump()}); return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dump()], {type:'application/sql'}));
+    a.download = 'construction_db.sql'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  } catch(e){ toast('Export cancelled'); }
+};
+
+/* ---------- Start ---------- */
+(async () => {
+  mode = (window.claude && window.claude.use) ? 'cloud' : 'api';
+  store = mode === 'cloud' ? cloudStore : apiStore;
+  if(mode === 'cloud'){ $('#note').hidden = false; $('#note').textContent = 'Online demo: data is stored in a live cloud database that mirrors the MySQL table structure. Use “Export SQL” to download it as a .sql file.'; }
+  try { await store.init(render); conn(true, store.label); }
+  catch(err){ conn(false, 'Database not connected'); $('#note').hidden = false; $('#note').textContent = err.message; }
+  render();
+})();
+</script>
+</body>
+</html>
